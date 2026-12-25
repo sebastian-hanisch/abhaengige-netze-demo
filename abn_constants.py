@@ -2,7 +2,7 @@
 
 LAYERS = {"er": "Zufallsnetz (Erdős–Rényi)", "ba": "Skalenfreies Netz (Barabási–Albert)", "lattice": "Gitter (Torus, Grad 4)"}
 DEFAULT_LAYER = "er"
-PARTNERS = {"independent": "unabhängig (anderes Netz bzw. zufällig umnummeriertes Gitter)", "copy": "Kopie von A (gleiche Kanten)"}
+PARTNERS = {"independent": "zweite Ziehung (Gitter: zufällig umnummeriert; skalenfrei: Paare nach Alter)", "copy": "Kopie von A (gleiche Kanten)"}
 DEFAULT_PARTNER = "independent"
 
 N_MIN, N_MAX, DEFAULT_N = 1000, 6000, 3000            # Knoten je Schicht (beim Gitter das nächste Quadrat)
@@ -43,7 +43,7 @@ PRESETS = {
 PRESET_HELP = {
     "Zwei Zufallsnetze, p = 0,70": "Zwei Zufallsnetze mit mittlerem Grad 4, jeder Knoten hängt an seinem Gegenstück: Wenn 30 % der Knoten von A ausfallen, bleibt ein Teil beider Netze zusammenhängend, aber weniger als bei einer einzelnen Schicht.",
     "Zwei Zufallsnetze, p = 0,55": "Etwas weniger Knoten bleiben erhalten, und die Kaskade löscht beide Netze ganz: der Zusammenbruch ist ein Sprung, kein langsames Schrumpfen.",
-    "Skalenfreie Schichten, p = 0,55": "Dieselbe Kopplung bei skalenfreien Schichten: hier bleibt bei p = 0,55 noch ein Teil bestehen, wo zwei Zufallsnetze schon verloren sind; der Übergang ist weicher.",
+    "Skalenfreie Schichten, p = 0,55": "Skalenfreie Schichten, Partner sind Knoten gleichen Alters (Hubs hängen an Hubs): hier bleibt bei p = 0,55 noch ein Teil bestehen, wo zwei Zufallsnetze schon verloren sind. Das liegt an dieser Paarung; mit zufällig zugeordneten Partnern bleibt auch hier praktisch nichts.",
     "Gitter, zufällig gekoppelt, p = 0,65": "Zwei Gitter, deren Knoten zufällig einander zugeordnet sind: dieselbe Schicht allein hätte bei p = 0,65 noch eine Riesenkomponente, gekoppelt bricht sie ganz zusammen.",
     "Gitter als Kopie, p = 0,65": "Zwei gleiche Gitter, Knoten an derselben Stelle gekoppelt: kein Zusatzverlust, das System verhält sich wie eine einzelne Schicht.",
 }

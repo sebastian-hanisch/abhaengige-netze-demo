@@ -54,10 +54,14 @@ def test_theory_only_for_two_independent_random_networks_with_full_coupling():
 
 
 def test_a_copy_loses_nothing_and_without_coupling_nothing_is_lost():
-    cp = ev.analyse(ev.Settings(layer="er", partner="copy", n=1500, p=0.8, seed=2))
-    assert cp.final_a == pytest.approx(cp.single, abs=0.0) or abs(cp.final_a - cp.single) < 0.06             # Kopie: wie eine einzelne Schicht (andere Ziehung für das einzelne p)
-    free = ev.analyse(ev.Settings(layer="er", n=1500, p=0.8, q=0.0, seed=2))
-    assert free.final_a == pytest.approx(free.single, abs=0.06)
+    """Die einzelne Schicht sieht denselben Anfangsausfall wie die Kaskade: bei q = 0 und bei der Kopie ist der Anteil deshalb exakt gleich."""
+    for layer in ("er", "ba", "lattice"):
+        cp = ev.analyse(ev.Settings(layer=layer, partner="copy", n=1500, p=0.8, seed=2))
+        assert cp.final_a == cp.single, layer
+        free = ev.analyse(ev.Settings(layer=layer, n=1500, p=0.8, q=0.0, seed=2))
+        assert free.final_a == free.single, layer
+    r = ev.curve("er", "independent", 0.0, runs=2, ps=(0.4, 0.7), side=30)
+    assert r["mutual"] == r["single"]
 
 
 def test_largest_step_and_onset_by_hand():

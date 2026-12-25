@@ -87,6 +87,6 @@ def test_theory_by_hand():
 def test_critical_p_is_the_start_of_the_nontrivial_solution():
     pc = A.er_critical_p(4.0)
     assert A.er_mutual_fixed_point(pc + 1e-6, 4.0) > 0 and A.er_mutual_fixed_point(pc - 1e-3, 4.0) == 0.0
-    assert pc == pytest.approx(0.6139, abs=1e-3)                                       # 2,4554 / 4 (Zahl aus dem Gedächtnis, hier gerechnet)
+    assert pc == pytest.approx(0.6139, abs=1e-3)                                       # 2,4554 / 4 (Buldyrev u. a., arXiv 0907.1182, Abschnitt IV; hier nachgerechnet)
     assert A.er_critical_p(6.0) == pytest.approx(2.4554 / 6, abs=1e-3)
     assert A.er_critical_p(2.0) > A.er_critical_p(4.0) > A.er_critical_p(8.0)

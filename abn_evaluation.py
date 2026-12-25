@@ -46,12 +46,18 @@ class Analysis:
         return len(self.history) - 1
 
 
+def _single_same_draw(adj, p: float, seed: int) -> float:
+    """Einzelne Schicht mit demselben Anfangsausfall wie die Kaskade mit diesem Seed: `cascade` zieht zuerst die Kopplung (n Zahlen) und danach die erhaltenen Knoten."""
+    rng = np.random.default_rng(seed)
+    rng.random(adj.shape[0])
+    return A.single_layer_giant(adj, p, rng)
+
+
 def analyse(s: Settings) -> Analysis:
     n, ea, eb = make_pair(s.layer, s.partner, s.n, s.c, s.seed)
     adj_a, adj_b = A.adjacency(n, ea), A.adjacency(n, eb)
-    rng = np.random.default_rng(s.seed + 1)
-    a, b, hist = A.cascade(adj_a, adj_b, s.p, s.q, rng)
-    single = A.single_layer_giant(adj_a, s.p, np.random.default_rng(s.seed + 2))
+    a, b, hist = A.cascade(adj_a, adj_b, s.p, s.q, np.random.default_rng(s.seed + 1))
+    single = _single_same_draw(adj_a, s.p, s.seed + 1)
     k = A.mean_degree(n, ea)
     theory = A.er_mutual_fixed_point(s.p, k) if (s.layer == "er" and s.partner == "independent" and s.q == 1.0) else None
     return Analysis(s, n, k, hist, float(a.sum() / n), float(b.sum() / n), single, theory)
@@ -86,9 +92,9 @@ def curve(layer: str, partner: str, q: float, runs: int = C.SERIES_RUNS, ps=C.SE
     for ip, p in enumerate(ps):
         mv, sv = [], []
         for j, (a, b) in enumerate(pairs):
-            rng = np.random.default_rng(C.SERIES_SEED + 1000 * (j + 1) + ip)
-            mv.append(A.mutual_giant(a, b, p, q, rng))
-            sv.append(A.single_layer_giant(a, p, np.random.default_rng(C.SERIES_SEED + 7000 * (j + 1) + ip)))
+            seed = C.SERIES_SEED + 1000 * (j + 1) + ip
+            mv.append(A.mutual_giant(a, b, p, q, np.random.default_rng(seed)))
+            sv.append(_single_same_draw(a, p, seed))
         mutual.append(float(np.mean(mv)))
         single.append(float(np.mean(sv)))
     step, lo, hi = largest_step(ps, mutual)

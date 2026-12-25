@@ -128,7 +128,7 @@ def test_a_single_layer_matches_the_single_layer_theory():
 
 
 def test_the_lattice_layers_match_the_known_site_percolation_threshold():
-    """Eine einzelne Gitterschicht hat ihre Schwelle bei p ≈ 0,593 (Platzperkolation auf dem Quadratgitter, Zahl aus dem Gedächtnis): darunter keine, deutlich darüber eine Riesenkomponente."""
+    """Eine einzelne Gitterschicht hat ihre Schwelle bei p ≈ 0,593 (Platzperkolation auf dem Quadratgitter; 0,5927 nach Li u. a., arXiv 1206.0224): darunter keine, deutlich darüber eine Riesenkomponente."""
     adj = A.adjacency(70 * 70, A.lattice_edges(70))
     rng = np.random.default_rng(9)
     assert np.mean([A.single_layer_giant(adj, 0.5, rng) for _ in range(5)]) < 0.1

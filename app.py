@@ -78,7 +78,7 @@ with st.sidebar:
     st.header("⚙️ Einstellungen")
     layer = st.selectbox("Schichtart", list(C.LAYERS), format_func=C.LAYERS.get, key="layer_select", help="Beide Schichten sind von dieser Art. Das Gitter ist ein Torus mit Grad 4.")
     partner = st.selectbox("Schicht B", list(C.PARTNERS), format_func=C.PARTNERS.get, key="partner_select",
-                           help="Unabhängig: eine zweite Ziehung (beim Gitter dasselbe Gitter mit zufällig umnummerierten Knoten). Kopie: Schicht B hat genau die Kanten von A; dann fehlt der Zusatzverlust durch die Kopplung.")
+                           help="Zweite Ziehung: ein zweites Netz derselben Art (beim Gitter dasselbe Gitter mit zufällig umnummerierten Knoten; beim skalenfreien Netz sind gleich alte Knoten gepaart). Kopie: Schicht B hat genau die Kanten von A; dann fehlt der Zusatzverlust durch die Kopplung.")
     n = st.slider("Knoten je Schicht", *bounds("n_slider"), key="n_slider", step=500, help="Beim Gitter wird das nächste Quadrat genommen.")
     c = st.slider("Mittlerer Grad", *bounds("c_slider"), key="c_slider", step=0.5, help="Beim Zufallsnetz der mittlere Grad, beim skalenfreien Netz etwa 2m mit m = Grad / 2; das Gitter hat immer Grad 4.")
     q = st.slider("Anteil gekoppelter Paare q", *bounds("q_slider"), key="q_slider", step=0.05, help="1 = jedes Paar gekoppelt, 0 = die Schichten sind unabhängig und die Kaskade ist eine gewöhnliche Perkolation.")
@@ -122,7 +122,7 @@ st.caption(
 )
 tab1, tab2 = st.tabs(["Schichtart", "Anteil gekoppelter Paare"])
 with tab1:
-    st.markdown("**Gleiche Kopplung, verschiedene Schichten.** Zufallsnetze brechen abrupt zusammen, skalenfreie Netze (Barabási–Albert, mittlerer Grad 4) nicht; ein Gitter bricht abrupt zusammen, wenn die Kopplung zufällig ist, und gar nicht zusätzlich, wenn beide Schichten dieselbe Lage haben.")
+    st.markdown("**Gleiche Kopplung, verschiedene Schichten.** Zufallsnetze brechen abrupt zusammen. Skalenfreie Netze (Barabási–Albert, mittlerer Grad 4) tun das hier nicht, weil Knoten gleichen Alters gepaart sind (Hubs an Hubs); bei zufällig zugeordneten Partnern (nicht wählbar, gemessen in der README) setzt auch ihre Kurve erst bei p = 0,625 ein. Ein Gitter bricht abrupt zusammen, wenn die Kopplung zufällig ist, und gar nicht zusätzlich, wenn beide Schichten dieselbe Lage haben.")
     if st.button("Reihe rechnen", key="layers_button"):
         t0 = time.perf_counter()
         with st.spinner("Rechne die Reihe (einige Sekunden) …"):
@@ -136,7 +136,7 @@ with tab1:
         getattr(st, kind)(text)
         st.caption(f"Rechenzeit dieser Sitzung: {num(st.session_state['layers_done'], 1)} s (beim ersten Mal; danach liegt das Ergebnis im Zwischenspeicher).")
 with tab2:
-    st.markdown("**Tendenz: Je weniger Paare gekoppelt sind, desto weicher der Übergang (nicht streng monoton).** Zwei Zufallsnetze, Anteil q gekoppelter Paare von 0 (gewöhnliche Perkolation) bis 1.")
+    st.markdown("**Tendenz: Je weniger Paare gekoppelt sind, desto weicher der Übergang (nicht streng monoton).** Zwei Zufallsnetze, Anteil q gekoppelter Paare von 0 (gewöhnliche Perkolation) bis 1. In der Tabelle heißt „stetig“ nur: kein Schritt ab 0,2; für unendlich große Netze springt der Anteil nach Rechnung (README) schon bei q = 0,75.")
     if st.button("Reihe rechnen", key="coupling_button"):
         t0 = time.perf_counter()
         with st.spinner("Rechne die Reihe (einige Sekunden) …"):
@@ -161,7 +161,7 @@ st.markdown(
 |---|---|---|
 | **Jeder Knoten hat genau einen Partner** | Reale Abhängigkeiten sind nicht eins zu eins; ein Knoten kann von mehreren abhängen oder von keinem, und die Abhängigkeit kann in nur einer Richtung gelten. | diese Demo (Anteil q) |
 | **Ein Knoten lebt, wenn er in der größten Komponente liegt** | Kleinere Komponenten könnten für sich weiterarbeiten; die Regel zählt nur die größte (so im Modell von Buldyrev). | diese Demo |
-| **Die Kopplung ist räumlich unabhängig** | Wenn gekoppelte Knoten nah beieinander liegen (Gitter als Kopie, oder kurze Abhängigkeitslängen), verschwindet der Zusatzverlust ganz oder zum Teil; die Demo kennt nur die beiden Extreme. | Netze im Raum (Vorgänger) |
+| **Die Partner sind zufällig zugeordnet** | Liegt jeder Partner am selben Ort (Gitter als Kopie), gibt es keinen Zusatzverlust. Kurze, aber von null verschiedene Abstände helfen nicht in jedem Fall: bei Li u. a. (zwei Gitter) ist das System bei Partnerabständen um 8 Gittereinheiten am verwundbarsten, mehr als bei beliebigem Abstand. Beim skalenfreien Netz paart die Demo nach Knotenalter, also nicht zufällig. | Netze im Raum (Vorgänger) |
 | **Die Theorie gilt für unendlich große Netze** | Bei etwa 3 000 bis 5 000 Knoten verwischt der Übergang; nahe der Schwelle ist der Ausgang je Netzpaar zufällig (Zusammenbruch oder Rest), die Messreihe nimmt deshalb den Mittelwert über acht Paare. | diese Demo |
 | **Kaskade statt Last** | Es wird nur der Zusammenhang gerechnet; Lasten, Kapazitäten und Zeitverläufe fehlen. | `kaskaden-demo` |
 """
@@ -185,14 +185,14 @@ with st.expander("📐 Mathematische Formulierung"):
 $a_{t}' = \operatorname{Riese}_A(a_{t})$, $b_{t}' = b_{t} \cap (a_{t}' \cup \bar{C})$, $b_{t+1} = \operatorname{Riese}_B(b_{t}')$, $a_{t+1} = a_{t}' \cap (b_{t+1} \cup \bar{C})$,
 wobei $\bar{C}$ die ungekoppelten Knoten sind und $\operatorname{Riese}$ die größte Komponente der lebenden Knoten. Bei $q = 1$ ist das Ergebnis die **gegenseitig verbundene Riesenkomponente**.
 
-**Zwei Zufallsnetze, $q = 1$** (aus dem Gedächtnis nach Buldyrev u. a.): der Anteil $x$ löst
+**Zwei Zufallsnetze, $q = 1$** (nach Buldyrev u. a., Abschnitt IV): der Anteil $x$ löst
 
 $$x = p \, \big(1 - e^{-k x}\big)^2.$$
 
 Es gibt eine Lösung $x > 0$ genau ab $p_c \approx 2{,}4554 / k$; dort springt $x$ von null auf einen positiven Wert (Übergang erster Art). Eine einzelne Schicht dagegen hat $x = p S$ mit $S = 1 - e^{-p k S}$ und einen stetigen Übergang bei $p = 1/k$.
 
-**Literatur** (aus dem Gedächtnis, nicht im Original geprüft): Buldyrev, Parshani, Paul, Stanley und Havlin, *Catastrophic cascade of failures in interdependent networks*, Nature 464 (2010); Parshani, Buldyrev und Havlin, *Interdependent networks: reducing the coupling strength leads to a change from a first to second order percolation transition*, Physical Review Letters 105 (2010);
-Son, Bizhani, Christensen, Grassberger und Paczuski, *Percolation theory on interdependent networks based on epidemic spreading*, Europhysics Letters 97 (2012).
+**Literatur** (gelesen in den frei zugänglichen arXiv-Fassungen): Buldyrev, Parshani, Paul, Stanley und Havlin, *Catastrophic cascade of failures in interdependent networks*, Nature 464 (2010), [arXiv 0907.1182](https://arxiv.org/abs/0907.1182); Parshani, Buldyrev und Havlin, *Interdependent networks: reducing the coupling strength leads to a change from a first to second order percolation transition*, Physical Review Letters 105 (2010), [arXiv 1004.3989](https://arxiv.org/abs/1004.3989);
+Son, Bizhani, Christensen, Grassberger und Paczuski, *Percolation theory on interdependent networks based on epidemic spreading*, Europhysics Letters 97 (2012), [arXiv 1109.4447](https://arxiv.org/abs/1109.4447); Li, Bashan, Buldyrev, Stanley und Havlin, *Cascading failures in interdependent lattice networks: the critical role of the length of dependency links* (2012), [arXiv 1206.0224](https://arxiv.org/abs/1206.0224).
         """
     )
 
