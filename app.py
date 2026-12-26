@@ -58,6 +58,17 @@ Weiter unten: 🔬 **Messreihen** (Schichtart und Kopplung), 🚧 **Wo die Annah
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/ausfall-im-doppelnetz-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Manche Netze brauchen einander: Das Stromnetz wird über Rechner gesteuert, und die Rechner brauchen Strom. Hier bildet je ein Knoten des einen Netzes, etwa ein Umspannwerk, mit einem Knoten des anderen ein Paar. Fällt ein Knoten aus, fällt sein Partner mit. In jedem Netz arbeitet nur die größte Gruppe weiter, die noch zusammenhängt. So wandern Ausfälle zwischen den Netzen hin und her, bis Ruhe einkehrt. Diese Kettenreaktion heißt **Kaskade**. Die Demo zeigt, wann dabei allmählich etwas verloren geht und wann alles auf einmal ausfällt. Sie vergleicht mehrere Netzformen und verschieden starke Kopplung. Die Netze sind ausgewürfelt und das Modell ist stark vereinfacht: Es rechnet nur mit Verbindungen, nicht mit Lasten oder Reparaturen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/ausfall-im-doppelnetz-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So läuft die Kaskade", expanded=True):
     st.markdown(
         """
@@ -170,6 +181,22 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/ausfall-im-doppelnetz-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind zwei Netze $A$ und $B$ auf denselben $n$ Knoten, der Anteil $q$ gekoppelter Paare und der Anteil $p$, der den Anfangsausfall in $A$ übersteht. Gesucht ist der Anteil $x$ der Knoten, die nach der Kaskade noch arbeiten.
+
+| Symbol | Bedeutung |
+|---|---|
+| $p$ | Anteil der Knoten von A, die anfangs erhalten bleiben |
+| $q$ | Anteil gekoppelter Paare |
+| $k$ | mittlerer Grad der Zufallsnetze |
+| $x$ | Anteil lebender Knoten nach der Kaskade |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/ausfall-im-doppelnetz-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben sind zwei Graphen $A$ und $B$ auf denselben $n$ Knoten; ein Knoten $i$ ist mit Wahrscheinlichkeit $q$ gekoppelt.
